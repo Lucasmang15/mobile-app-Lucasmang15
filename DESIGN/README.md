@@ -48,6 +48,10 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
 
 ## Wireframes/Mockups (Figma - Descriptions)
 
+### Figma Prototype Link
+
+[View the Car Culture Figma Prototype](https://www.figma.com/proto/Yn1xBdEtdCO7Lujb8AOC60/Untitled?node-id=133-3&p=f&t=VfoM85sRSXaKk1PI-1&scaling=scale-down&content-scaling=fixed&page-id=133%3A2)
+
 * **Home Screen:**
     * Displays a curated feed of car news summaries.
     * Includes a search bar for car lookups.
