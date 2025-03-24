@@ -102,7 +102,7 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
 
 ### 🚗 **Figma Prototype Link** 🚗  
 
-🔗 **[View Car Culture Figma Prototype](https://www.figma.com/proto/Yn1xBdEtdCO7Lujb8AOC60/Untitled?node-id=133-3&p=f&t=VfoM85sRSXaKk1PI-1&scaling=scale-down&content-scaling=fixed&page-id=133%3A2)** 🔗  
+🔗 **[View Car Culture Figma Prototype](https://www.figma.com/proto/CBC4CvpDvPTKoztg77dg2c/Assignent-1---Wireframe?node-id=2-2&t=M7YoWu7Di3P5Mwt3-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1)** 🔗  
 
 * **Home Screen:**
     * Displays a curated feed of car news summaries.
