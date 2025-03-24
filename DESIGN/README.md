@@ -110,6 +110,7 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
     * Features a navigation bar with icons for "News," "Lookup," and "Events."
     
     ![Home Screen Wireframe](screens/Home%20Screen.png)
+    ![Home Screen Side Menu Wireframe](screens/Home%20Screen%20Side%20Menu.png)
 * **Car Lookup Screens:**
     * **Search Screen:**
         * Shows a search bar for car models.
