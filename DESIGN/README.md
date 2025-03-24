@@ -70,13 +70,13 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
 
         ![Car Lookup Results Screen](screens/Search%20Result%20Example.png)
 
-* **Event Map Screen:**
+    * **Event Map Screen:**
     * Displays a map with markers for nearby car events.
     * Shows event details in a pop-up window when a marker is tapped.
     * Includes a "save to calendar" button.
     * ![Event Map Screen](screens/Car%20Events.png)
 
-* **News Article Screen:**
+    * **News Article Screen:**
     * Displays the full news article.
     * Displays the source.
     * Allows for article sharing.
