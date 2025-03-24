@@ -1,6 +1,6 @@
 # Car Culture - App Design Proposal
 
-**Tagline:** Your Pocket Hub for Automotive Passion.
+**Tagline:** Everything Cars, All in One Place.
 
 **Description:**
 
@@ -53,14 +53,14 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
     * Includes a search bar for car lookups.
     * Features a navigation bar with icons for "News," "Lookup," and "Events."
     
-    ![Home Screen Wireframe][DESIGN/screens/Home Screen.png]
+    ![Home Screen Wireframe](screens/Home%20Screen.png)
 * **Car Lookup Screens:**
     * **Search Screen:**
         * Shows a search bar for car models.
         * Offers suggestions as the user types.
         * Provides a clear "Search" button.
 
-        ![Car Lookup Search Screen](DESIGN/screens/Search Screen.png)
+        ![Car Lookup Search Screen](screens/Search%20Screen.png)
 
     * **Results Screen:**
         * Displays detailed specifications in a clear and concise format.
@@ -68,19 +68,19 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
         * Provides links to external sites for purchase.
         * Shows relevant images of the car model.
 
-        ![Car Lookup Results Screen](DESIGN/screens/Search Result Example.png)
+        ![Car Lookup Results Screen](screens/Search%20Result%20Example.png)
 
 * **Event Map Screen:**
     * Displays a map with markers for nearby car events.
     * Shows event details in a pop-up window when a marker is tapped.
     * Includes a "save to calendar" button.
-    * \[DESIGN/screens/Car Events.png]
+    * ![Event Map Screen](screens/Car%20Events.png)
 
 * **News Article Screen:**
     * Displays the full news article.
     * Displays the source.
     * Allows for article sharing.
-    * \[DESIGN/screens/Car News.png]
+    * ![Car News](screens/Car%20News.png)
 
 ## MVP Implementation Scope
 
