@@ -104,39 +104,80 @@ Users will find Car Culture appealing due to its intuitive and minimalistic desi
 
 🔗 **[View Car Culture Figma Prototype](https://www.figma.com/proto/CBC4CvpDvPTKoztg77dg2c/Assignent-1---Wireframe?node-id=2-2&t=M7YoWu7Di3P5Mwt3-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1)** 🔗  
 
+* **Login Screen:**
+    * Includes fields for username or email address and password.
+    * Features a prominent "Login" button.
+    * Provides easily accessible options for "Forgot Password?" and "Sign Up."
+    * Offers a "Remember Me" checkbox for user convenience.
+    * Presents alternative login methods using Google or Apple accounts.
+
+    ![Login Screen Wireframe](screens/Login.png)
+
+* **Favorites Screen:**
+    * Displays favorited cars with image, make/model, and a "remove" option. Shows "No favorite cars yet" if empty.
+    * Lists saved news articles with title, source, and "remove" option. Shows "No favorite articles saved" if empty.
+    * Shows favorited events with name, date/time, location, and "remove" option. Shows "No favorite events yet" if empty.
+    * Features user's dream cars with image and make/model. Includes options to add/remove dream cars. Prompts "Tell us about your dream cars!" if empty.
+
+    ![Favorites Screen Wireframe](screens/Favourites.png)
+
 * **Home Screen:**
-    * Displays a curated feed of car news summaries.
-    * Includes a search bar for car lookups.
-    * Features a navigation bar with icons for "News," "Lookup," and "Events."
+   * **Home Screen:**
+    * The top section of the Home Screen displays summaries of the latest car news articles, potentially including headlines, brief descriptions, and images, with a way to read more.
+    * The middle of the Home Screen features a prominent search bar for users to look up car models, possibly with placeholder text like "Search for cars..." and suggestions.
+    * The bottom section of the Home Screen shows a brief overview of upcoming or nearby car events, potentially displaying event names, dates, and locations, with a link to view more details.
+    * A side navigation bar is present on the Home Screen, offering a "Login" button for logged-out users and a "Favorites" option (along with other potential navigation items) once the user is logged in.
     
     ![Home Screen Wireframe](screens/Home%20Screen.png)
     ![Home Screen Side Menu Wireframe](screens/Home%20Screen%20Side%20Menu.png)
 * **Car Lookup Screens:**
     * **Search Screen:**
-        * Shows a search bar for car models.
-        * Offers suggestions as the user types.
-        * Provides a clear "Search" button.
+    * Features a prominent search bar for users to enter car models.
+    * Includes filtering options allowing users to refine their search based on:
+        * Year
+        * Model
+        * Colour
+        * Performance characteristics
+        * Powertrain type (Petrol, Electric, Hybrid)
+
+    * Offers dynamic search suggestions as the user types. These suggestions will display basic details directly within the search screen, such as:
+        * Colour options available for the suggested model
+        * 0-100 km/h (or 0-60 mph) acceleration time
+        * Year of manufacture
+        * Model name
+
+    * Provides a clear and easily tappable "Search" button to initiate the car search based on the entered text and selected filters.
 
         ![Car Lookup Search Screen](screens/Search%20Screen.png)
 
     * **Results Screen:**
-        * Displays detailed specifications in a clear and concise format.
-        * Provides price comparisons from multiple sources.
-        * Provides links to external sites for purchase.
-        * Shows relevant images of the car model.
+  * Presents detailed specifications of the selected car model in a clear and easily understandable format.
+    * Offers price comparisons aggregated from multiple sources, allowing users to see different pricing options at a glance.
+    * Provides direct links to external websites where the car can be purchased, facilitating a seamless transition for potential buyers.
+    * Displays relevant images of the car model, showcasing various angles and features.
+    * May include different colour options available for the model, allowing users to visualize the car in their preferred colour.
+    * Could potentially feature an interactive 3D view of the car model, providing a more immersive and detailed visual experience.
+
 
         ![Car Lookup Results Screen](screens/Search%20Result%20Example.png)
         
-    * **Event Map Screen:**
-        * Displays a map with markers for nearby car events.
-        * Shows event details in a pop-up window when a marker is tapped.
-        * Includes a "save to calendar" button.
+* **Event Map Screen:**
+    * Displays an interactive map interface populated with markers indicating the locations of nearby car events.
+    * When a user taps on an event marker, a pop-up window appears displaying detailed information about that specific event.
+    * Each event pop-up includes a "Save to Calendar" button, allowing users to easily add the event to their personal calendar.
+    * Offers users the option to actively search for events within a specified radius or location.
+    * Each event marker or pop-up will display a relevant cover image for the event, providing a visual preview.
+    * If the user is logged into the app, they will have the functionality to create new car event listings. These user-submitted events will undergo an approval process before being publicly displayed on the map.
         * ![Event Map Screen](screens/Car%20Events.png)
 
     * **News Article Screen:**
-        * Displays the full news article.
-         Displays the source.
-        * Allows for article sharing.
+    * Presents the complete content of the selected news article for the user to read.
+
+    * Clearly displays the source or publication from which the article originated.
+
+    * Allows registered users to contribute their own car-related articles, including the ability to add pictures. These user-submitted articles will go through an approval process before being published and visible to other users.
+
+    * Provides functionality for users to share the article with others, including options to share via other platforms or directly with other users within the app.
         * ![Car News](screens/Car%20News.png)
 
 
