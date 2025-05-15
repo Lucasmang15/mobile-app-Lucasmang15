@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'home_page.dart';
 import 'login_page.dart';
+import 'package:car_culture/pages/login_or_register.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -18,9 +19,9 @@ class _AuthPageState extends State<AuthPage> {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
-            return const HomePage();
+            return  HomePage();
           } else {
-            return const LoginPage();
+            return const LoginOrRegisterPage();
           }
         },
       ),

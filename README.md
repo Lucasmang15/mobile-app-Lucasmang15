@@ -29,6 +29,15 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 - Successfully implemented a very basic login flow that forwards the user to the home page upon successful sign-in.
 
 
+### 🔐 Register Page Implementation & UI Enhancements
+- Fully functional login with email and password
+- Implemented error handling for login and registration failures
+- Fixed keyboard scroll glitch on login and register screens
+- Added sign-up screen `register_page.dart` & login/register toggle in `login_or_register.dart` (called in `auth_page.dart`)
+- Completed Firebase Auth integration for login and registration flow
+
+
+
 
 
 
