@@ -37,8 +37,15 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 - Completed Firebase Auth integration for login and registration flow
 
 
+## ✨ Latest Updates (Week 10 - Friday 16 May)
 
 
+### Forgot Password Page Implementation
+- Implemented forgot_password_page.dart using Firebase's FirebaseAuth.instance.sendPasswordResetEmail to handle password reset requests
+
+- Integrated the Forgot Password page with the login screen
+
+- Verified that the password reset functionality works as expected through testing
 
 
 
