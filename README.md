@@ -11,11 +11,26 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 - Created `login_page.dart` with modern UI design
 - Integrated with main application flow
 - Features implemented:
-  - Basic app icon with "Welcome to Car Culture" text
+  - Basic app icon with "Rev up your passion" text
   - Username/password input fields
   - Forgot password option
   - Multiple sign-in options
   - Styled everything nicely
   - Designed a logo and implemented it
-  - Implemented a custom font called BunkenTechSans
+  - Implemented a custom font called `BunkenTechSans`
+
+
+### 🔑 Firebase Authentication Implementation
+
+- Set up a Firebase project with Authentication enabled (Email/Password sign-in).
+- Connected Firebase to the Flutter app using the FlutterFire CLI for a faster and cleaner setup process.
+- Integrated Firebase into the project via `firebase_options.dart` and proper initialization in `main.dart`.
+- Created a placeholder `home_page.dart` for redirection after login (required for navigation logic).
+- Successfully implemented a very basic login flow that forwards the user to the home page upon successful sign-in.
+
+
+
+
+
+
 

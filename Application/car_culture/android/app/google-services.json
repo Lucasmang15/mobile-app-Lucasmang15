@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "224277782222",
+    "project_id": "carculture-e452a",
+    "storage_bucket": "carculture-e452a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:224277782222:android:8df54e454abe9be3f2ba9f",
+        "android_client_info": {
+          "package_name": "com.example.car_culture"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCY_QtHXMdEQ1GJJudrt_vFwIvZtZOD_9s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
