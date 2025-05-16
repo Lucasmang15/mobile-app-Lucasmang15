@@ -49,4 +49,14 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 
 
 
+### Main Page Implmentation 
+
+- Setup Firestone Database
+- Created Navbar Component and called it in `home_page.dart`
+- Integrated Firestore to dynamically fetch and display stories and posts, replacing hardcoded data.
+- Implemented Firestore actions: like toggling, share snackbar, and comment navigation placeholder.
+- Added a custom gold/black-themed CustomNavBar component, placed at the bottom of the home page..
+- Drafted `CreatePostPage.dart` for users to submit captions, connected to Firestore and accessible via the nav bar.
+
+
 
