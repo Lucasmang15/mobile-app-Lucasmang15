@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:car_culture/components/custom_nav_bar.dart';
+import 'package:car_culture/services/like_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -38,18 +39,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Like post: toggle like for current user
-  void likePost(String postId) async {
+  void likePost(String postId, List<String> likes) async {
     final userId = user?.uid;
     if (userId == null) return;
-    final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
-    final postSnap = await postRef.get();
-    final likes = List<String>.from(postSnap.data()?['likes'] ?? []);
     if (likes.contains(userId)) {
-      likes.remove(userId);
+      await LikeService.unlikePost(postId);
     } else {
-      likes.add(userId);
+      await LikeService.likePost(postId);
     }
-    await postRef.update({'likes': likes});
+    setState(() {}); // Refresh UI
   }
 
   // Comment on post: navigate to comments page (placeholder)
@@ -250,9 +248,31 @@ class _HomePageState extends State<HomePage> {
                             ),
                           Padding(
                             padding: const EdgeInsets.all(12.0),
-                            child: Text(
-                              post['caption'] ?? 'Spotted a rare car! #carspotting',
-                              style: const TextStyle(color: Colors.white, fontFamily: 'BunkenTechSans'),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  post['caption'] ?? 'Spotted a rare car! #carspotting',
+                                  style: const TextStyle(color: Colors.white, fontFamily: 'BunkenTechSans'),
+                                ),
+                                if (post['location'] != null && post['location'].toString().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4.0),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.location_on, color: Color(0xFFD6B05C), size: 18),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            post['location'],
+                                            style: const TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 13),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           Padding(
@@ -260,8 +280,23 @@ class _HomePageState extends State<HomePage> {
                             child: Row(
                               children: [
                                 IconButton(
-                                  icon: Icon(Icons.favorite_border, color: Colors.white70, size: 22),
-                                  onPressed: () => likePost(post['id'] ?? ''),
+                                  icon: Icon(
+                                    (post['likes'] != null && post['likes'].contains(user?.uid))
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    color: (post['likes'] != null && post['likes'].contains(user?.uid))
+                                        ? Colors.red
+                                        : Colors.white70,
+                                    size: 22,
+                                  ),
+                                  onPressed: () => likePost(post['id'] ?? '', List<String>.from(post['likes'] ?? [])),
+                                ),
+                                // Like count
+                                Text(
+                                  (post['likes'] != null && post['likes'] is List)
+                                      ? '${post['likes'].length} likes'
+                                      : '0 likes',
+                                  style: const TextStyle(color: Colors.white70, fontFamily: 'BunkenTechSans', fontSize: 14),
                                 ),
                                 const SizedBox(width: 16),
                                 IconButton(

@@ -60,3 +60,12 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 
 
 
+## ✨ Latest Updates (Week 11 - Tuesday 20 May)
+### 📦 Firebase Storage & Profile Picture Upload
+
+- Set up Firebase Storage for handling image uploads.
+- Created a profile page with profile picture upload functionality, allowing users to set and display their profile pictures (shown on posts and the profile page).
+- Enabled users to upload or take photos for the app's main features.
+- Users can now upload or capture images and share them as posts.
+
+

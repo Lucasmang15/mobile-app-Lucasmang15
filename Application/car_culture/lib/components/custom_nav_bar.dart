@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:car_culture/pages/create_post_page.dart';
+import 'package:car_culture/pages/profile_page.dart';
 
 class CustomNavBar extends StatelessWidget {
   const CustomNavBar({super.key});
@@ -36,7 +37,17 @@ class CustomNavBar extends StatelessWidget {
             },
           ),
           _NavBarItem(icon: Icons.leaderboard, label: 'Ranking', onTap: () {}),
-          _NavBarItem(icon: Icons.person, label: 'Profile', onTap: () {}),
+          _NavBarItem(
+            icon: Icons.person,
+            label: 'Profile',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const ProfilePage(),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );

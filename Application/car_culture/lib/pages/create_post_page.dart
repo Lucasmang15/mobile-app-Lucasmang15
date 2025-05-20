@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:io';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 
 class CreatePostPage extends StatefulWidget {
   const CreatePostPage({super.key});
@@ -13,6 +16,33 @@ class _CreatePostPageState extends State<CreatePostPage> {
   final TextEditingController _captionController = TextEditingController();
   bool _isLoading = false;
   String? _error;
+  File? _selectedImage;
+
+  Future<void> _pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source, imageQuality: 85);
+    if (picked != null) {
+      setState(() {
+        _selectedImage = File(picked.path);
+      });
+    }
+  }
+
+  Future<String?> _uploadImage(File imageFile, String postId) async {
+    try {
+      final ref = FirebaseStorage.instance
+          .ref()
+          .child('post_images')
+          .child('$postId.jpg');
+      await ref.putFile(imageFile);
+      return await ref.getDownloadURL();
+    } catch (e) {
+      setState(() {
+        _error = 'Image upload failed.';
+      });
+      return null;
+    }
+  }
 
   Future<void> _submitPost() async {
     setState(() {
@@ -28,17 +58,28 @@ class _CreatePostPageState extends State<CreatePostPage> {
       return;
     }
     try {
-      await FirebaseFirestore.instance.collection('posts').add({
-        'username': user.displayName ?? 'Spotter',
+      final email = user.email ?? '';
+      final username = email.contains('@') ? email.split('@')[0] : 'Spotter';
+      final docRef = await FirebaseFirestore.instance.collection('posts').add({
+        'username': username,
         'avatarUrl': user.photoURL,
         'caption': _captionController.text.trim(),
         'timestamp': FieldValue.serverTimestamp(),
         'likes': <String>[],
-        // 'imageUrl': '', // Add image upload in the future
+        'imageUrl': '', // Placeholder, will update after upload
         'id': '', // Will update after creation
-      }).then((docRef) async {
-        await docRef.update({'id': docRef.id});
       });
+
+      String? imageUrl;
+      if (_selectedImage != null) {
+        imageUrl = await _uploadImage(_selectedImage!, docRef.id);
+      }
+
+      await docRef.update({
+        'id': docRef.id,
+        'imageUrl': imageUrl ?? '',
+      });
+
       if (mounted) {
         Navigator.of(context).pop();
       }
@@ -57,7 +98,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Post'),
+        title: const Text(
+          'Create Post',
+          style: TextStyle(color: Colors.white),
+        ),
         backgroundColor: Colors.black,
       ),
       backgroundColor: Colors.black,
@@ -80,10 +124,47 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 fillColor: Colors.grey[900],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 hintText: 'What did you spot?',
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                ElevatedButton.icon(
+                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.gallery),
+                  icon: const Icon(Icons.photo),
+                  label: const Text('Gallery'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD6B05C),
+                    foregroundColor: Colors.black,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton.icon(
+                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt),
+                  label: const Text('Camera'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD6B05C),
+                    foregroundColor: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (_selectedImage != null)
+              Container(
+                height: 180,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD6B05C)),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(_selectedImage!, fit: BoxFit.cover, width: double.infinity),
+                ),
+              ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.red)),
             ElevatedButton(
