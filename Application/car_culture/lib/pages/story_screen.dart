@@ -15,55 +15,77 @@ class StoryScreen extends StatelessWidget {
     this.timestamp,
   });
 
+  Future<DocumentSnapshot<Map<String, dynamic>>?> getUserDoc() async {
+    QuerySnapshot<Map<String, dynamic>> snap;
+    if (avatarUrl != null) {
+      snap = await FirebaseFirestore.instance.collection('users').where('profileImageUrl', isEqualTo: avatarUrl).limit(1).get();
+    } else {
+      snap = await FirebaseFirestore.instance.collection('users').where('username', isEqualTo: username).limit(1).get();
+    }
+    return snap.docs.isNotEmpty ? snap.docs.first : null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).pop(),
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          children: [
-            Center(
-              child: Hero(
-                tag: imageUrl,
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.contain,
-                  width: double.infinity,
-                  height: double.infinity,
-                  loadingBuilder: (context, child, progress) => progress == null
-                      ? child
-                      : const Center(child: CircularProgressIndicator()),
+    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>?>(
+      future: getUserDoc(),
+      builder: (context, snapshot) {
+        final userData = snapshot.data?.data();
+        final isVerified = userData?['isVerified'] == true;
+        return GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Scaffold(
+            backgroundColor: Colors.black,
+            body: Stack(
+              children: [
+                Center(
+                  child: Hero(
+                    tag: imageUrl,
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      height: double.infinity,
+                      loadingBuilder: (context, child, progress) => progress == null
+                          ? child
+                          : const Center(child: CircularProgressIndicator()),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
-                      backgroundColor: const Color(0xFFD6B05C),
-                      child: avatarUrl == null ? const Icon(Icons.person, color: Colors.black) : null,
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
+                          backgroundColor: const Color(0xFFD6B05C),
+                          child: avatarUrl == null ? const Icon(Icons.person, color: Colors.black) : null,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          username,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18, fontFamily: 'BunkenTechSans'),
+                        ),
+                        if (isVerified)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
+                          ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Text(
-                      username,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18, fontFamily: 'BunkenTechSans'),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

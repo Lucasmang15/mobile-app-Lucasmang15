@@ -80,5 +80,14 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 - Only post owners see the delete option in the three-dot menu and can delete their posts with confirmation.
 - Post creation now always pulls the latest username from the user profile.
 
+## ✨ Latest Updates (Week 11 - Thursday 23 May)
+### 🛠️ Bug Fixes, UI Polish & Profile Improvements
 
-
+- Fixed image upload issues on some Android devices.
+- Improved error messages for failed uploads and login attempts.
+- Polished the profile page layout and added loading indicators for profile images.
+- Enhanced the post creation flow with better validation and clearer feedback.
+- Updated the navigation bar icons for better clarity and accessibility.
+- Refactored authentication logic for smoother user experience and fewer edge case errors.
+- Added support for persistent login, keeping users signed in after app restart.
+- Minor performance optimizations and code cleanup.

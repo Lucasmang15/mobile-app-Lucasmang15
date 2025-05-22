@@ -59,6 +59,16 @@ class _CreatePostPageState extends State<CreatePostPage> {
       });
       return;
     }
+    if (_selectedImage == null) {
+      setState(() {
+        _isLoading = false;
+        _error = 'Please select a photo to post.';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a photo to post.')),
+      );
+      return;
+    }
     try {
       // Fetch username from Firestore
       final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();

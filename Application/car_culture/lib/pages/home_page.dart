@@ -5,8 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:car_culture/components/custom_nav_bar.dart';
-import 'package:car_culture/services/like_service.dart';
-import 'package:car_culture/pages/story_screen.dart';
+
 import 'package:car_culture/components/fade_page_route.dart';
 
 class HomePage extends StatefulWidget {
@@ -19,12 +18,26 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final user = FirebaseAuth.instance.currentUser;
 
-  // Fetch stories from Firestore
+  // Fetch stories from Firestore (only those from the last 24 hours)
   Stream<List<Map<String, dynamic>>> getStoriesStream() {
+    final cutoff = DateTime.now().subtract(const Duration(hours: 24));
     return FirebaseFirestore.instance
         .collection('stories')
+        .where('timestamp', isGreaterThan: Timestamp.fromDate(cutoff))
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
+  // Helper: Remove expired stories (older than 24 hours)
+  Future<void> removeExpiredStories() async {
+    final cutoff = DateTime.now().subtract(const Duration(hours: 24));
+    final expired = await FirebaseFirestore.instance
+        .collection('stories')
+        .where('timestamp', isLessThan: Timestamp.fromDate(cutoff))
+        .get();
+    for (final doc in expired.docs) {
+      await doc.reference.delete();
+    }
   }
 
   // Fetch feed posts from Firestore
@@ -47,10 +60,15 @@ class _HomePageState extends State<HomePage> {
   void likePost(String postId, List<String> likes) async {
     final userId = user?.uid;
     if (userId == null) return;
+    final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
     if (likes.contains(userId)) {
-      await LikeService.unlikePost(postId);
+      await postRef.update({
+        'likes': FieldValue.arrayRemove([userId]),
+      });
     } else {
-      await LikeService.likePost(postId);
+      await postRef.update({
+        'likes': FieldValue.arrayUnion([userId]),
+      });
     }
     setState(() {}); // Refresh UI
   }
@@ -83,6 +101,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    removeExpiredStories(); // Clean up expired stories on app start
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
@@ -98,7 +122,7 @@ class _HomePageState extends State<HomePage> {
                 'lib/images/logo2.png',
                 width: 33,
                 height: 33,
-                fit: BoxFit.cover,
+                fit: BoxFit.fitWidth,
               ),
             ),
           ),
@@ -157,6 +181,7 @@ class _HomePageState extends State<HomePage> {
                                   if (user == null) return;
                                   final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
                                   String? avatarUrl = userDoc.data()?['profileImageUrl'] as String?;
+                                  final username = userDoc.data()?['username'] ?? (user.email?.split('@')[0] ?? 'Spotter');
                                   final ref = FirebaseStorage.instance
                                       .ref()
                                       .child('story_images')
@@ -164,7 +189,7 @@ class _HomePageState extends State<HomePage> {
                                   await ref.putFile(File(picked.path));
                                   final url = await ref.getDownloadURL();
                                   await FirebaseFirestore.instance.collection('stories').add({
-                                    'username': user.email?.split('@')[0] ?? 'Spotter',
+                                    'username': username,
                                     'avatarUrl': avatarUrl ?? user.photoURL,
                                     'imageUrl': url,
                                     'timestamp': FieldValue.serverTimestamp(),
@@ -267,18 +292,30 @@ class _HomePageState extends State<HomePage> {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Text(
-                                          story['username'] ?? 'Spotter',
-                                          style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
-                                          overflow: TextOverflow.ellipsis,
-                                          maxLines: 1,
-                                          textAlign: TextAlign.center,
+                                        FutureBuilder<DocumentSnapshot>(
+                                          future: FirebaseFirestore.instance.collection('users').doc(story['userId']).get(),
+                                          builder: (context, snapshot) {
+                                            final userData = snapshot.data?.data() as Map<String, dynamic>?;
+                                            final isVerified = userData?['isVerified'] == true || story['isVerified'] == true;
+                                            final username = userData?['username'] ?? story['username'] ?? 'Spotter';
+                                            return Row(
+                                              children: [
+                                                Text(
+                                                  username,
+                                                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
+                                                  overflow: TextOverflow.ellipsis,
+                                                  maxLines: 1,
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                                if (isVerified)
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(left: 3),
+                                                    child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 15),
+                                                  ),
+                                              ],
+                                            );
+                                          },
                                         ),
-                                        if (story['isVerified'] == true)
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 3),
-                                            child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 15),
-                                          ),
                                       ],
                                     ),
                                   ),
@@ -338,24 +375,38 @@ class _HomePageState extends State<HomePage> {
                                   future: FirebaseFirestore.instance.collection('users').doc(post['userId']).get(),
                                   builder: (context, snapshot) {
                                     if (snapshot.connectionState == ConnectionState.waiting) {
-                                      return Text(
-                                        post['username'] ?? 'Spotter',
-                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                      return Row(
+                                        children: [
+                                          Text(
+                                            post['username'] ?? 'Spotter',
+                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                          ),
+                                          if (post['isVerified'] == true)
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 4),
+                                              child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
+                                            ),
+                                        ],
                                       );
                                     }
                                     final userData = snapshot.data?.data() as Map<String, dynamic>?;
                                     final username = userData?['username'] ?? post['username'] ?? 'Spotter';
-                                    return Text(
-                                      username,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                    final isVerified = userData?['isVerified'] == true || post['isVerified'] == true;
+                                    return Row(
+                                      children: [
+                                        Text(
+                                          username,
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                        ),
+                                        if (isVerified)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 4),
+                                            child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
+                                          ),
+                                      ],
                                     );
                                   },
                                 ),
-                                if (post['isVerified'] == true)
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
-                                  ),
                               ],
                             ),
                             subtitle: Text(
