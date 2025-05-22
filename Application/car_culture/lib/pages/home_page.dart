@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import 'package:car_culture/components/custom_nav_bar.dart';
 import 'package:car_culture/services/like_service.dart';
+import 'package:car_culture/pages/story_screen.dart';
+import 'package:car_culture/components/fade_page_route.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -91,8 +96,8 @@ class _HomePageState extends State<HomePage> {
               color: Colors.black.withOpacity(0.7),
               child: Image.asset(
                 'lib/images/logo2.png',
-                width: 44,
-                height: 44,
+                width: 33,
+                height: 33,
                 fit: BoxFit.cover,
               ),
             ),
@@ -118,66 +123,182 @@ class _HomePageState extends State<HomePage> {
       ),
       body: Column(
         children: [
-          // Description bar
+          // Stories bar (like Instagram)
           Container(
-            width: double.infinity,
             color: Colors.black,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            child: const Text(
-              'Car spotting, recording observations of interesting cars you have seen',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 15,
-                fontFamily: 'BunkenTechSans',
-              ),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 0),
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Expanded(
+                  child: SizedBox(
+                    height: 90,
+                    child: StreamBuilder<List<Map<String, dynamic>>>(
+                      stream: getStoriesStream(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        final stories = snapshot.data ?? [];
+                        return ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: stories.length + 1,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              // Add story button (your story)
+                              return GestureDetector(
+                                onTap: () async {
+                                  // Open image picker and upload to stories
+                                  final picker = ImagePicker();
+                                  final picked = await picker.pickImage(source: ImageSource.gallery);
+                                  if (picked == null) return;
+                                  final user = FirebaseAuth.instance.currentUser;
+                                  if (user == null) return;
+                                  final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+                                  String? avatarUrl = userDoc.data()?['profileImageUrl'] as String?;
+                                  final ref = FirebaseStorage.instance
+                                      .ref()
+                                      .child('story_images')
+                                      .child('${user.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+                                  await ref.putFile(File(picked.path));
+                                  final url = await ref.getDownloadURL();
+                                  await FirebaseFirestore.instance.collection('stories').add({
+                                    'username': user.email?.split('@')[0] ?? 'Spotter',
+                                    'avatarUrl': avatarUrl ?? user.photoURL,
+                                    'imageUrl': url,
+                                    'timestamp': FieldValue.serverTimestamp(),
+                                    'userId': user.uid,
+                                  });
+                                },
+                                onLongPress: () async {
+                                  // Show your own story if exists
+                                  final user = FirebaseAuth.instance.currentUser;
+                                  if (user == null) return;
+                                  final storySnap = await FirebaseFirestore.instance
+                                      .collection('stories')
+                                      .where('userId', isEqualTo: user.uid)
+                                      .orderBy('timestamp', descending: true)
+                                      .limit(1)
+                                      .get();
+                                  if (storySnap.docs.isNotEmpty) {
+                                    final story = storySnap.docs.first.data();
+                                    if (context.mounted) {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => StoryScreen(
+                                            imageUrl: story['imageUrl'],
+                                            username: story['username'] ?? 'Spotter',
+                                            avatarUrl: story['avatarUrl'],
+                                            timestamp: (story['timestamp'] as Timestamp?)?.toDate(),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Column(
+                                  children: [
+                                    Stack(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 28,
+                                          backgroundColor: const Color(0xFFD6B05C),
+                                          child: const Icon(Icons.add, color: Colors.black, size: 32),
+                                        ),
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 0,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.black,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(color: Color(0xFFD6B05C), width: 2),
+                                            ),
+                                            child: const Icon(Icons.add_circle, color: Color(0xFFD6B05C), size: 18),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    SizedBox(
+                                      width: 60,
+                                      child: Text(
+                                        'Your Story',
+                                        style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                            final story = stories[index - 1];
+                            return GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  FadePageRoute(
+                                    page: StoryScreen(
+                                      imageUrl: story['imageUrl'],
+                                      username: story['username'] ?? 'Spotter',
+                                      avatarUrl: story['avatarUrl'],
+                                      timestamp: (story['timestamp'] as Timestamp?)?.toDate(),
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Column(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 28,
+                                    backgroundColor: const Color(0xFFD6B05C),
+                                    backgroundImage: story['avatarUrl'] != null
+                                        ? NetworkImage(story['avatarUrl'])
+                                        : null,
+                                    child: story['avatarUrl'] == null
+                                        ? Icon(Icons.directions_car, color: Colors.black, size: 32)
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  SizedBox(
+                                    width: 60,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          story['username'] ?? 'Spotter',
+                                          style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 1,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        if (story['isVerified'] == true)
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 3),
+                                            child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 15),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          // Stories (horizontal scroll)
-          SizedBox(
-            height: 90,
-            child: StreamBuilder<List<Map<String, dynamic>>>(
-              stream: getStoriesStream(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final stories = snapshot.data ?? [];
-                return ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  itemCount: stories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final story = stories[index];
-                    return Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: const Color(0xFFD6B05C),
-                          backgroundImage: story['avatarUrl'] != null
-                              ? NetworkImage(story['avatarUrl'])
-                              : null,
-                          child: story['avatarUrl'] == null
-                              ? Icon(Icons.directions_car, color: Colors.black, size: 32)
-                              : null,
-                        ),
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          width: 60, // Adjust width as needed
-                          child: Text(
-                            story['username'] ?? 'Spotter',
-                            style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
+          // Divider
+          Container(
+            width: double.infinity,
+            height: 1,
+            color: Colors.grey[850],
           ),
           // Feed (vertical scroll)
           Expanded(
@@ -195,8 +316,9 @@ class _HomePageState extends State<HomePage> {
                     final post = posts[index];
                     return Card(
                       color: Colors.grey[900],
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                      elevation: 0,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -210,9 +332,31 @@ class _HomePageState extends State<HomePage> {
                                   ? Icon(Icons.person, color: Colors.black)
                                   : null,
                             ),
-                            title: Text(
-                              post['username'] ?? 'Spotter',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                            title: Row(
+                              children: [
+                                FutureBuilder<DocumentSnapshot>(
+                                  future: FirebaseFirestore.instance.collection('users').doc(post['userId']).get(),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.waiting) {
+                                      return Text(
+                                        post['username'] ?? 'Spotter',
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                      );
+                                    }
+                                    final userData = snapshot.data?.data() as Map<String, dynamic>?;
+                                    final username = userData?['username'] ?? post['username'] ?? 'Spotter';
+                                    return Text(
+                                      username,
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'BunkenTechSans'),
+                                    );
+                                  },
+                                ),
+                                if (post['isVerified'] == true)
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
+                                  ),
+                              ],
                             ),
                             subtitle: Text(
                               post['timestamp'] != null
@@ -220,30 +364,86 @@ class _HomePageState extends State<HomePage> {
                                   : '',
                               style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
                             ),
-                            trailing: Icon(Icons.more_vert, color: Colors.white70),
+                            trailing: Builder(
+                              builder: (context) {
+                                final isOwner = post['userId'] == user?.uid;
+                                return PopupMenuButton<String>(
+                                  icon: const Icon(Icons.more_vert, color: Colors.white70),
+                                  onSelected: (value) async {
+                                    if (value == 'delete') {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text('Delete Post'),
+                                          content: const Text('Are you sure you want to delete this post?'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.of(context).pop(false),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.of(context).pop(true),
+                                              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm == true) {
+                                        await FirebaseFirestore.instance.collection('posts').doc(post['id']).delete();
+                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Post deleted.')));
+                                      }
+                                    }
+                                  },
+                                  itemBuilder: (context) => isOwner
+                                      ? [
+                                          const PopupMenuItem<String>(
+                                            value: 'delete',
+                                            child: Text('Delete Post', style: TextStyle(color: Colors.red)),
+                                          ),
+                                        ]
+                                      : [],
+                                );
+                              },
+                            ),
                           ),
                           // Car image
-                          if (post['imageUrl'] != null)
-                            Container(
-                              height: 200,
-                              decoration: BoxDecoration(
-                                color: Colors.grey[800],
-                                borderRadius: BorderRadius.circular(12),
-                                image: DecorationImage(
-                                  image: NetworkImage(post['imageUrl']),
-                                  fit: BoxFit.cover,
+                          if (post['imageUrl'] != null && post['imageUrl'].toString().isNotEmpty)
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  FadePageRoute(
+                                    page: StoryScreen(
+                                      imageUrl: post['imageUrl'],
+                                      username: post['username'] ?? 'Spotter',
+                                      avatarUrl: post['avatarUrl'],
+                                      timestamp: (post['timestamp'] is Timestamp)
+                                        ? (post['timestamp'] as Timestamp).toDate()
+                                        : null,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[800],
+                                    image: DecorationImage(
+                                      image: NetworkImage(post['imageUrl']),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
                                 ),
                               ),
                             )
                           else
-                            Container(
-                              height: 200,
-                              decoration: BoxDecoration(
+                            AspectRatio(
+                              aspectRatio: 1,
+                              child: Container(
                                 color: Colors.grey[800],
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Center(
-                                child: Icon(Icons.directions_car, color: Colors.white24, size: 80),
+                                child: const Center(
+                                  child: Icon(Icons.directions_car, color: Colors.white24, size: 80),
+                                ),
                               ),
                             ),
                           Padding(
@@ -265,6 +465,23 @@ class _HomePageState extends State<HomePage> {
                                         Flexible(
                                           child: Text(
                                             post['location'],
+                                            style: const TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 13),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (post['locationTaken'] != null && post['locationTaken'].toString().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4.0),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.place, color: Color(0xFFD6B05C), size: 18),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            post['locationTaken'],
                                             style: const TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 13),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -342,5 +559,91 @@ class _HomePageState extends State<HomePage> {
       }
     }
     return '';
+  }
+}
+
+class StoryScreen extends StatelessWidget {
+  final String imageUrl;
+  final String username;
+  final String? avatarUrl;
+  final DateTime? timestamp;
+
+  const StoryScreen({
+    Key? key,
+    required this.imageUrl,
+    required this.username,
+    this.avatarUrl,
+    this.timestamp,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          Center(
+            child: Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+          Positioned(
+            top: 40,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
+                  backgroundColor: const Color(0xFFD6B05C),
+                  child: avatarUrl == null
+                      ? const Icon(Icons.person, color: Colors.black)
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      username,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    if (timestamp != null)
+                      Text(
+                        _formatTimestamp(Timestamp.fromDate(timestamp!)),
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 40,
+            right: 16,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTimestamp(Timestamp timestamp) {
+    final date = timestamp.toDate();
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inMinutes < 60) {
+      return '${diff.inMinutes} minutes ago';
+    } else if (diff.inHours < 24) {
+      return '${diff.inHours} hours ago';
+    } else {
+      return '${diff.inDays} days ago';
+    }
   }
 }

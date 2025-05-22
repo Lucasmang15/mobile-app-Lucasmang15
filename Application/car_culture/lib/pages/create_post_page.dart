@@ -14,9 +14,11 @@ class CreatePostPage extends StatefulWidget {
 
 class _CreatePostPageState extends State<CreatePostPage> {
   final TextEditingController _captionController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
   bool _isLoading = false;
   String? _error;
   File? _selectedImage;
+  bool _addToStory = false;
 
   Future<void> _pickImage(ImageSource source) async {
     final picker = ImagePicker();
@@ -58,16 +60,22 @@ class _CreatePostPageState extends State<CreatePostPage> {
       return;
     }
     try {
-      final email = user.email ?? '';
-      final username = email.contains('@') ? email.split('@')[0] : 'Spotter';
+      // Fetch username from Firestore
+      final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final username = userDoc.data()?['username'] ?? (user.email?.split('@')[0] ?? 'Spotter');
+      String? avatarUrl = userDoc.data()?['profileImageUrl'] as String?;
       final docRef = await FirebaseFirestore.instance.collection('posts').add({
         'username': username,
-        'avatarUrl': user.photoURL,
+        'avatarUrl': avatarUrl ?? user.photoURL,
         'caption': _captionController.text.trim(),
+        'locationTaken': _locationController.text.trim(),
         'timestamp': FieldValue.serverTimestamp(),
         'likes': <String>[],
         'imageUrl': '', // Placeholder, will update after upload
         'id': '', // Will update after creation
+        'addToStory': _addToStory, // New field for story
+        'userId': user.uid,
+        'email': user.email,
       });
 
       String? imageUrl;
@@ -79,6 +87,17 @@ class _CreatePostPageState extends State<CreatePostPage> {
         'id': docRef.id,
         'imageUrl': imageUrl ?? '',
       });
+
+      // If add to story is checked, also upload to stories
+      if (_addToStory && imageUrl != null) {
+        await FirebaseFirestore.instance.collection('stories').add({
+          'username': username,
+          'avatarUrl': avatarUrl ?? user.photoURL,
+          'imageUrl': imageUrl,
+          'timestamp': FieldValue.serverTimestamp(),
+          'userId': user.uid,
+        });
+      }
 
       if (mounted) {
         Navigator.of(context).pop();
@@ -98,11 +117,23 @@ class _CreatePostPageState extends State<CreatePostPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFFD6B05C)),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        centerTitle: true,
         title: const Text(
           'Create Post',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(
+            color: Color(0xFFD6B05C),
+            fontWeight: FontWeight.bold,
+            fontFamily: 'BunkenTechSans',
+            fontSize: 28,
+            letterSpacing: 1.2,
+          ),
         ),
-        backgroundColor: Colors.black,
       ),
       backgroundColor: Colors.black,
       body: Padding(
@@ -124,6 +155,23 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 fillColor: Colors.grey[900],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 hintText: 'What did you spot?',
+                hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Location Taken',
+              style: TextStyle(color: Color(0xFFD6B05C), fontSize: 18, fontFamily: 'BunkenTechSans'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _locationController,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: Colors.grey[900],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                hintText: 'Where was this photo taken?',
                 hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
               ),
             ),
@@ -165,6 +213,21 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   child: Image.file(_selectedImage!, fit: BoxFit.cover, width: double.infinity),
                 ),
               ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Checkbox(
+                  value: _addToStory,
+                  onChanged: (val) {
+                    setState(() {
+                      _addToStory = val ?? false;
+                    });
+                  },
+                  activeColor: const Color(0xFFD6B05C),
+                ),
+                const Text('Add to Story', style: TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 16)),
+              ],
+            ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.red)),
             ElevatedButton(
@@ -184,5 +247,12 @@ class _CreatePostPageState extends State<CreatePostPage> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _captionController.dispose();
+    _locationController.dispose();
+    super.dispose();
   }
 }

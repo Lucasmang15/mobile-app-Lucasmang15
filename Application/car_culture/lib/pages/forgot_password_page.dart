@@ -44,121 +44,144 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         statusBarColor: Colors.transparent,
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Forgot Password',
-          style: TextStyle(color: Colors.white70),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        colorScheme: Theme.of(context).colorScheme.copyWith(
+          primary: const Color(0xFFD6B05C), // Gold for cursor and highlights
         ),
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white70),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Color(0xFFD6B05C),
+          selectionColor: Color(0x33D6B05C),
+          selectionHandleColor: Color(0xFFD6B05C),
+        ),
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.grey[900]!,
-              Colors.grey[800]!,
-            ],
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFFD6B05C)),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          centerTitle: true,
+          title: const Text(
+            'Forgot Password',
+            style: TextStyle(
+              color: Color(0xFFD6B05C),
+              fontWeight: FontWeight.bold,
+              fontFamily: 'BunkenTechSans',
+              fontSize: 28,
+              letterSpacing: 1.2,
+            ),
           ),
         ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: DefaultTextStyle(
-              style: const TextStyle(fontFamily: 'BunkenTechSans'),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeInOut,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFD6B05C).withOpacity(0.5),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      'lib/images/logo2.png',
-                      width: 100,
-                      height: 100,
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  const Text(
-                    'RESET PASSWORD',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFD6B05C),
-                      letterSpacing: 2.0,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Enter your email to receive a reset link.',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white70,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-                  TextField(
-                    controller: _emailController,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: Colors.black.withOpacity(0.3),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.grey[900]!,
+                Colors.grey[800]!,
+              ],
+            ),
+          ),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: DefaultTextStyle(
+                style: const TextStyle(fontFamily: 'BunkenTechSans'),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeInOut,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.7),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFD6B05C).withOpacity(0.5),
+                            blurRadius: 20,
+                            spreadRadius: 2,
+                          ),
+                        ],
                       ),
-                      prefixIcon: const Icon(Icons.email, color: Color(0xFFD6B05C)),
-                      labelText: 'Email',
-                      labelStyle: const TextStyle(color: Colors.white70),
-                      floatingLabelStyle: const TextStyle(color: Color(0xFFD6B05C)),
+                      child: Image.asset(
+                        'lib/images/logo2.png',
+                        width: 100,
+                        height: 100,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _handleReset,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFD6B05C),
-                        shape: RoundedRectangleBorder(
+                    const SizedBox(height: 30),
+                    const Text(
+                      'RESET PASSWORD',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFD6B05C),
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Enter your email to receive a reset link.',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 40),
+                    TextField(
+                      controller: _emailController,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Colors.black.withOpacity(0.3),
+                        border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
                         ),
-                        elevation: 5,
+                        prefixIcon: const Icon(Icons.email, color: Color(0xFFD6B05C)),
+                        labelText: 'Email',
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        floatingLabelStyle: const TextStyle(color: Color(0xFFD6B05C)),
                       ),
-                      child: _isLoading
-                          ? const CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation(Color(0xFFD6B05C)),
-                            )
-                          : const Text(
-                              'SEND RESET LINK',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 30),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _handleReset,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFD6B05C),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 5,
+                        ),
+                        child: _isLoading
+                            ? const CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation(Color(0xFFD6B05C)),
+                              )
+                            : const Text(
+                                'SEND RESET LINK',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

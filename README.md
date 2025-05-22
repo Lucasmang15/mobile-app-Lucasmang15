@@ -69,3 +69,16 @@ This repository contains the Flutter mobile application project for COMP3130 - M
 - Users can now upload or capture images and share them as posts.
 
 
+## ✨ Latest Updates (Week 11 - Wednesday 22 May)
+### 🆕 Home Page Styling,Username Management, Post Ownership, and Deletion
+
+- Improved the overall look and feel of the home page; enhanced image quality and wired up stories properly.
+- Tapping on images now opens them in a full-screen story view.
+- Users now set a username during registration (stored in Firestore and editable later).
+- Updated the profile page to allow username changes, which now automatically reflect on all past posts and stories.
+- Posts and stories display the current username from the user profile.
+- Only post owners see the delete option in the three-dot menu and can delete their posts with confirmation.
+- Post creation now always pulls the latest username from the user profile.
+
+
+

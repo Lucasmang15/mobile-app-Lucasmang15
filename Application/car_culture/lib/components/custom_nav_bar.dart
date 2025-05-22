@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:car_culture/pages/create_post_page.dart';
 import 'package:car_culture/pages/profile_page.dart';
+import 'package:car_culture/components/fade_page_route.dart';
 
 class CustomNavBar extends StatelessWidget {
   const CustomNavBar({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
     return Container(
-      height: 65,
+      height: 65 + bottomPadding,
+      padding: EdgeInsets.only(bottom: bottomPadding),
       decoration: BoxDecoration(
         color: Colors.black,
         border: const Border(top: BorderSide(color: Color(0xFFD6B05C), width: 1)),
@@ -30,9 +33,7 @@ class CustomNavBar extends StatelessWidget {
             label: 'Post',
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const CreatePostPage(),
-                ),
+                FadePageRoute(page: const CreatePostPage()),
               );
             },
           ),
@@ -42,9 +43,7 @@ class CustomNavBar extends StatelessWidget {
             label: 'Profile',
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const ProfilePage(),
-                ),
+                FadePageRoute(page: const ProfilePage()),
               );
             },
           ),
