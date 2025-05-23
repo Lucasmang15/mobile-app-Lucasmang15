@@ -17,11 +17,13 @@ class _ProfilePageState extends State<ProfilePage> {
   String? profileImageUrl;
   bool isLoading = false;
   final TextEditingController _usernameController = TextEditingController();
+  bool isVerified = false;
 
   @override
   void initState() {
     super.initState();
     fetchProfileImage();
+    fetchVerificationStatus();
   }
 
   Future<void> fetchProfileImage() async {
@@ -30,6 +32,14 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() {
       profileImageUrl = data?['profileImageUrl'];
       _usernameController.text = data?['username'] ?? (user!.email?.split('@')[0] ?? 'Spotter');
+    });
+  }
+
+  Future<void> fetchVerificationStatus() async {
+    final doc = await FirebaseFirestore.instance.collection('users').doc(user!.uid).get();
+    final data = doc.data();
+    setState(() {
+      isVerified = data?['isVerified'] == true;
     });
   }
 
@@ -105,125 +115,176 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          // Description bar
+          // Backgrround gradient overlay (moved below profile image)
           Container(
-            width: double.infinity,
-            color: Colors.black,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            child: const Text(
-              'View and update your profile information',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 15,
-                fontFamily: 'BunkenTechSans',
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF181818),
+                  Color(0xFF232526),
+                  Color(0xFF181818),
+                ],
               ),
             ),
           ),
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                child: Card(
-                  elevation: 8,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  color: Colors.grey[900],
-                  margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Color(0xFFD6B05C), width: 4),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: profileImageUrl != null
-                              ? CircleAvatar(
-                                  radius: 60,
-                                  backgroundImage: NetworkImage(profileImageUrl!),
-                                )
-                              : const CircleAvatar(
-                                  radius: 60,
-                                  child: Icon(Icons.person, size: 60, color: Colors.white70),
-                                  backgroundColor: Color(0xFF232526),
+          // Faded profile image as fullscreen background (expanded, darker)
+          if (profileImageUrl != null)
+            Opacity(
+              opacity: 0.05, // Lowered opacity for more darkness, barely visible
+              child: SizedBox.expand(
+                child: Image.network(
+                  profileImageUrl!,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                ),
+              ),
+            ),
+          Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Card(
+                      elevation: 12,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      color: Colors.black.withOpacity(0.85),
+                      margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 32),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Profile picture with gold ring, glow, and edit overlay
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Gold ring
+                                Container(
+                                  width: 136,
+                                  height: 136,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Color(0xFFD6B05C),
+                                      width: 6,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Color(0xFFD6B05C).withOpacity(0.4),
+                                        blurRadius: 24,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: 240,
-                          child: TextField(
-                            controller: _usernameController,
-                            decoration: InputDecoration(
-                              labelText: 'Username',
-                              labelStyle: const TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans'),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Color(0xFFD6B05C)),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Color(0xFFD6B05C)),
-                              ),
-                              filled: true,
-                              fillColor: Colors.grey[850],
+                                // Profile image
+                                profileImageUrl != null
+                                    ? CircleAvatar(
+                                        radius: 60,
+                                        backgroundImage: NetworkImage(profileImageUrl!),
+                                      )
+                                    : const CircleAvatar(
+                                        radius: 60,
+                                        child: Icon(Icons.person, size: 60, color: Colors.white70),
+                                        backgroundColor: Color(0xFF232526),
+                                      ),
+                                // Edit overlay (pencil icon)
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: GestureDetector(
+                                    onTap: isLoading ? null : uploadProfilePicture,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Color(0xFFD6B05C),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.black, width: 2),
+                                      ),
+                                      padding: const EdgeInsets.all(7),
+                                      child: const Icon(Icons.edit, color: Colors.black, size: 22),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, fontFamily: 'BunkenTechSans'),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: 180,
-                          child: ElevatedButton(
-                            onPressed: isLoading ? null : updateUsername,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFD6B05C),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            const SizedBox(height: 18),
+                            // Username row with edit and verified
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _usernameController.text,
+                                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, fontFamily: 'BunkenTechSans', letterSpacing: 1.1),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.edit, color: Color(0xFFD6B05C), size: 22),
+                                  onPressed: isLoading
+                                      ? null
+                                      : () async {
+                                          await showDialog(
+                                            context: context,
+                                            builder: (context) => AlertDialog(
+                                              backgroundColor: Colors.grey[900],
+                                              title: const Text('Edit Username', style: TextStyle(color: Color(0xFFD6B05C))),
+                                              content: TextField(
+                                                controller: _usernameController,
+                                                style: const TextStyle(color: Colors.white),
+                                                decoration: const InputDecoration(labelText: 'Username', labelStyle: TextStyle(color: Colors.white70)),
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(context).pop(),
+                                                  child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () async {
+                                                    await updateUsername();
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: const Text('Save', style: TextStyle(color: Color(0xFFD6B05C))),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                ),
+                                if (isVerified)
+                                  const Padding(
+                                    padding: EdgeInsets.only(left: 4),
+                                    child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 22),
+                                  ),
+                              ],
                             ),
-                            child: isLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                                  )
-                                : const Text('Update Username', style: TextStyle(fontSize: 16, color: Colors.black, fontFamily: 'BunkenTechSans')),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: 180,
-                          child: OutlinedButton(
-                            onPressed: isLoading ? null : uploadProfilePicture,
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFD6B05C), width: 2),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 18),
+                            const SizedBox(height: 8),
+                            // Email
+                            Text(
+                              user?.email ?? '',
+                              style: const TextStyle(fontSize: 16, color: Colors.white70, fontFamily: 'BunkenTechSans'),
                             ),
-                            child: const Text('Upload Profile Picture', style: TextStyle(fontSize: 16, color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans')),
-                          ),
+                            const SizedBox(height: 24),
+                            // Loading indicator
+                            if (isLoading)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                child: CircularProgressIndicator(color: Color(0xFFD6B05C)),
+                              ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
