@@ -27,15 +27,14 @@ Car Culture is a modern, community-driven mobile app for car enthusiasts, built 
 
 ## Tech Stack
 
-### Mobile App Development
-- **Flutter:** Cross-platform framework for Android, iOS, and Web.
-
-### Backend Services
-- **Firebase:**  
-  - Authentication  
-  - Firestore Database  
-  - Firebase Storage  
-  - Analytics
+| Technology   | Description                                 | Badge |
+|--------------|---------------------------------------------|-------|
+| Flutter      | Cross-platform mobile framework             | ![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=flat&logo=Flutter&logoColor=white) |
+| Dart         | Programming language for Flutter            | ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat&logo=dart&logoColor=white) |
+| Firebase     | Backend: Auth, Firestore, Storage, Analytics| ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat&logo=Firebase&logoColor=white) |
+| Mockito      | Unit & widget test mocking                  | ![Mockito](https://img.shields.io/badge/Mockito-4CAF50?style=flat&logo=Mockito&logoColor=white) |
+| fake_cloud_firestore | Firestore mocking for tests          | ![Test](https://img.shields.io/badge/Fake_Cloud_Firestore-607D8B?style=flat&logo=Firebase&logoColor=white) |
+| image_picker | Image selection from gallery/camera         | ![Image Picker](https://img.shields.io/badge/Image_Picker-2196F3?style=flat&logo=Image&logoColor=white) |
 
 **Why Firebase?**
 - Real-time updates for posts, stories, and events.
@@ -176,13 +175,140 @@ test/                # Unit, widget, and integration tests
 
 ## 11. Testing
 
-- **Widget tests:** Validate UI and user flows (see `test/home_page_widget_test.dart`).
-- **Unit tests:** Test business logic and helpers (see `test/timestamp_format_test.dart`).
-- **Integration tests:** Use `fake_cloud_firestore` for realistic Firebase interaction (see `test/like_service_fake_firestore_test.dart`).
+![Widget Testing - All Tests Passed](Screenshots/tests.png)
+
+- **Widget tests:** Validate UI and user flows (see `test/home_page_test.dart` and `test/home_page_widget_test.dart`).
+- **Unit tests:** Test business logic and helpers (see `test/like_service_test.dart`, `test/post_service_test.dart`, and `test/timestamp_format_test.dart`).
+- **Integration tests:** Use `fake_cloud_firestore` for realistic Firebase interaction (see `test/like_service_test.dart`).
 
 To run all tests:
 ```sh
 flutter test
+```
+
+### Widget Testing Example
+
+Below is a code snippet from the widget tests in `test/home_page_test.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:car_culture/pages/home_page.dart';
+
+class MockAuthForSignOut extends Fake {
+  bool signedOut = false;
+  @override
+  Future<void> signOut() async {
+    signedOut = true;
+  }
+  @override
+  get currentUser => null;
+}
+
+testWidgets('HomePage builds and shows title "Car Culture"', (WidgetTester tester) async {
+  final mockAuth = MockAuthForSignOut();
+  final fakeFirestore = FakeFirebaseFirestore();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: HomePage(auth: mockAuth, firestore: fakeFirestore),
+    ),
+  );
+  expect(find.text('Car Culture'), findsOneWidget);
+  expect(find.byIcon(Icons.logout), findsOneWidget);
+});
+
+testWidgets('Logout button calls signOut and navigates to /login', (WidgetTester tester) async {
+  final mockAuth = MockAuthForSignOut();
+  final fakeFirestore = FakeFirebaseFirestore();
+  await tester.pumpWidget(
+    MaterialApp(
+      initialRoute: '/',
+      routes: {
+        '/': (context) => HomePage(auth: mockAuth, firestore: fakeFirestore),
+        '/login': (context) => const Scaffold(body: Text('Login Screen')),
+      },
+    ),
+  );
+  await tester.tap(find.byIcon(Icons.logout));
+  await tester.pumpAndSettle();
+  expect(mockAuth.signedOut, true);
+  expect(find.text('Login Screen'), findsOneWidget);
+});
+```
+
+---
+
+### Unit Testing Examples
+
+Below are code snippets from the LikeService and PostService unit tests:
+
+```dart
+// like_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:car_culture/services/like_service.dart';
+
+test('likePost adds user uid to likes', () async {
+  await likeService.likePost('post1');
+  verify(mockDocRef.update({'likes': FieldValue.arrayUnion(['test_uid'])})).called(1);
+});
+
+test('unlikePost removes user uid from likes', () async {
+  await likeService.unlikePost('post1');
+  verify(mockDocRef.update({'likes': FieldValue.arrayRemove(['test_uid'])})).called(1);
+});
+```
+
+```dart
+// post_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+import 'package:car_culture/services/post_service.dart';
+
+test('createPost adds a post with correct fields', () async {
+  final docRef = await postService.createPost('Hello world!');
+  expect(docRef, mockDocRef);
+  verify(mockPostsCollection.add(argThat(
+    allOf(
+      containsPair('userId', 'test_uid'),
+      containsPair('content', 'Hello world!'),
+    ),
+  ))).called(1);
+});
+
+test('createPost returns null if user is not logged in', () async {
+  when(mockAuth.currentUser).thenReturn(null);
+  final docRef = await postService.createPost('Should not post');
+  expect(docRef, isNull);
+  verifyNever(mockPostsCollection.add(any));
+});
+```
+
+```dart
+// timestamp_format_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:car_culture/pages/home_page.dart';
+
+test('formats minutes ago', () {
+  final now = DateTime.now();
+  final ts = Timestamp.fromDate(now.subtract(const Duration(minutes: 5)));
+  expect(_HomePageState.formatTimestamp(ts), contains('minutes ago'));
+});
+
+test('formats hours ago', () {
+  final now = DateTime.now();
+  final ts = Timestamp.fromDate(now.subtract(const Duration(hours: 2)));
+  expect(_HomePageState.formatTimestamp(ts), contains('hours ago'));
+});
+
+test('formats days ago', () {
+  final now = DateTime.now();
+  final ts = Timestamp.fromDate(now.subtract(const Duration(days: 3)));
+  expect(_HomePageState.formatTimestamp(ts), contains('days ago'));
+});
 ```
 
 ---
@@ -195,3 +321,7 @@ flutter test
 - Lamborghini images and logo are used for demonstration and educational purposes only.
 
 This project is for educational purposes. For other use, please contact the author.
+
+---
+
+

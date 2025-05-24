@@ -49,12 +49,12 @@ class StoryScreen extends StatelessWidget {
             backgroundColor: Colors.black,
             body: Stack(
               children: [
-                Center(
+                Positioned.fill(
                   child: Hero(
                     tag: imageUrl,
                     child: Image.network(
                       imageUrl,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover, // Make the image cover the whole screen
                       width: double.infinity,
                       height: double.infinity,
                       loadingBuilder: (context, child, progress) => progress == null
@@ -81,10 +81,11 @@ class StoryScreen extends StatelessWidget {
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18, fontFamily: 'BunkenTechSans'),
                           ),
                           // Always show the verified tick for testing
-                          Padding(
-                            padding: const EdgeInsets.only(left: 4),
-                            child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
-                          ),
+                          if ((userData?['isVerified'] == true) || (isVerified == true))
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
+                            ),
                           const Spacer(),
                           IconButton(
                             icon: const Icon(Icons.close, color: Colors.white),

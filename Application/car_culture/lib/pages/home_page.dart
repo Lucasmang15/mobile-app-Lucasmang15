@@ -7,21 +7,27 @@ import 'dart:io';
 import 'package:car_culture/components/custom_nav_bar.dart';
 import 'package:car_culture/services/like_service.dart';
 import 'package:car_culture/components/fade_page_route.dart';
+import 'package:car_culture/pages/story_screen.dart' as story_screen;
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final FirebaseAuth? auth;
+  final FirebaseFirestore? firestore;
+
+  const HomePage({Key? key, this.auth, this.firestore}) : super(key: key);
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  final user = FirebaseAuth.instance.currentUser;
+  FirebaseAuth get _auth => widget.auth ?? FirebaseAuth.instance;
+  FirebaseFirestore get _firestore => widget.firestore ?? FirebaseFirestore.instance;
+  User? get user => _auth.currentUser;
 
   // Fetch stories from Firestore (only those from the last 24 hours)
   Stream<List<Map<String, dynamic>>> getStoriesStream() {
     final cutoff = DateTime.now().subtract(const Duration(hours: 24));
-    return FirebaseFirestore.instance
+    return _firestore
         .collection('stories')
         .where('timestamp', isGreaterThan: Timestamp.fromDate(cutoff))
         .snapshots()
@@ -31,7 +37,7 @@ class _HomePageState extends State<HomePage> {
   // Helper: Remove expired stories (older than 24 hours)
   Future<void> removeExpiredStories() async {
     final cutoff = DateTime.now().subtract(const Duration(hours: 24));
-    final expired = await FirebaseFirestore.instance
+    final expired = await _firestore
         .collection('stories')
         .where('timestamp', isLessThan: Timestamp.fromDate(cutoff))
         .get();
@@ -42,7 +48,7 @@ class _HomePageState extends State<HomePage> {
 
   // Fetch feed posts from Firestore
   Stream<List<Map<String, dynamic>>> getFeedStream() {
-    return FirebaseFirestore.instance
+    return _firestore
         .collection('posts')
         .orderBy('timestamp', descending: true)
         .snapshots()
@@ -50,7 +56,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void signUserOut() async {
-    await FirebaseAuth.instance.signOut();
+    await _auth.signOut();
     if (mounted) {
       Navigator.of(context).pushReplacementNamed('/login');
     }
@@ -82,7 +88,7 @@ class _HomePageState extends State<HomePage> {
 
   // Share post: share post caption and image (if available)
   void sharePost(String postId) async {
-    final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
+    final postRef = _firestore.collection('posts').doc(postId);
     final postSnap = await postRef.get();
     final data = postSnap.data();
     if (data == null) return;
@@ -233,7 +239,7 @@ class _HomePageState extends State<HomePage> {
                                       if (context.mounted) {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (_) => StoryScreen(
+                                            builder: (_) => story_screen.StoryScreen(
                                               imageUrl: story['imageUrl'],
                                               username: story['username'] ?? 'Spotter',
                                               avatarUrl: story['avatarUrl'],
@@ -301,7 +307,7 @@ class _HomePageState extends State<HomePage> {
                                 onTap: () {
                                   Navigator.of(context).push(
                                     FadePageRoute(
-                                      page: StoryScreen(
+                                      page: story_screen.StoryScreen(
                                         imageUrl: story['imageUrl'],
                                         username: story['username'] ?? 'Spotter',
                                         avatarUrl: story['avatarUrl'],
@@ -483,7 +489,7 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                   subtitle: Text(
                                     post['timestamp'] != null
-                                        ? _formatTimestamp(post['timestamp'])
+                                        ? _HomePageState.formatTimestamp(post['timestamp'])
                                         : '',
                                     style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'BunkenTechSans'),
                                   ),
@@ -535,7 +541,7 @@ class _HomePageState extends State<HomePage> {
                                     onTap: () {
                                       Navigator.of(context).push(
                                         FadePageRoute(
-                                          page: StoryScreen(
+                                          page: story_screen.StoryScreen(
                                             imageUrl: post['imageUrl'],
                                             username: post['username'] ?? 'Spotter',
                                             avatarUrl: post['avatarUrl'],
@@ -677,7 +683,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Helper to format Firestore Timestamp
-  String _formatTimestamp(dynamic timestamp) {
+  static String formatTimestamp(dynamic timestamp) {
     if (timestamp is Timestamp) {
       final date = timestamp.toDate();
       final now = DateTime.now();
@@ -691,91 +697,5 @@ class _HomePageState extends State<HomePage> {
       }
     }
     return '';
-  }
-}
-
-class StoryScreen extends StatelessWidget {
-  final String imageUrl;
-  final String username;
-  final String? avatarUrl;
-  final DateTime? timestamp;
-
-  const StoryScreen({
-    Key? key,
-    required this.imageUrl,
-    required this.username,
-    this.avatarUrl,
-    this.timestamp,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Center(
-            child: Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-          ),
-          Positioned(
-            top: 40,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
-                  backgroundColor: const Color(0xFFD6B05C),
-                  child: avatarUrl == null
-                      ? const Icon(Icons.person, color: Colors.black)
-                      : null,
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      username,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                    if (timestamp != null)
-                      Text(
-                        _formatTimestamp(Timestamp.fromDate(timestamp!)),
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 40,
-            right: 16,
-            child: IconButton(
-              icon: const Icon(Icons.close, color: Colors.white),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatTimestamp(Timestamp timestamp) {
-    final date = timestamp.toDate();
-    final now = DateTime.now();
-    final diff = now.difference(date);
-    if (diff.inMinutes < 60) {
-      return '${diff.inMinutes} minutes ago';
-    } else if (diff.inHours < 24) {
-      return '${diff.inHours} hours ago';
-    } else {
-      return '${diff.inDays} days ago';
-    }
   }
 }
