@@ -6,6 +6,7 @@ class StoryScreen extends StatelessWidget {
   final String username;
   final String? avatarUrl;
   final DateTime? timestamp;
+  final bool? isVerified; // Add this line
 
   const StoryScreen({
     super.key,
@@ -13,6 +14,7 @@ class StoryScreen extends StatelessWidget {
     required this.username,
     this.avatarUrl,
     this.timestamp,
+    this.isVerified, // Add this line
   });
 
   Future<DocumentSnapshot<Map<String, dynamic>>?> getUserDoc() async {
@@ -31,7 +33,16 @@ class StoryScreen extends StatelessWidget {
       future: getUserDoc(),
       builder: (context, snapshot) {
         final userData = snapshot.data?.data();
-        final isVerified = userData?['isVerified'] == true;
+        // Remove unused variable warning
+        // Debug print
+        // ignore: avoid_print
+        print('userData: ' + (userData?.toString() ?? 'null'));
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: Colors.black,
+            body: Center(child: CircularProgressIndicator(color: Color(0xFFD6B05C))),
+          );
+        }
         return GestureDetector(
           onTap: () => Navigator.of(context).pop(),
           child: Scaffold(
@@ -53,31 +64,34 @@ class StoryScreen extends StatelessWidget {
                   ),
                 ),
                 SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
-                          backgroundColor: const Color(0xFFD6B05C),
-                          child: avatarUrl == null ? const Icon(Icons.person, color: Colors.black) : null,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          username,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18, fontFamily: 'BunkenTechSans'),
-                        ),
-                        if (isVerified)
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
+                            backgroundColor: const Color(0xFFD6B05C),
+                            child: avatarUrl == null ? const Icon(Icons.person, color: Colors.black) : null,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            username,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18, fontFamily: 'BunkenTechSans'),
+                          ),
+                          // Always show the verified tick for testing
                           Padding(
                             padding: const EdgeInsets.only(left: 4),
                             child: Icon(Icons.verified, color: Color(0xFFD6B05C), size: 18),
                           ),
-                        const Spacer(),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(Icons.close, color: Colors.white),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

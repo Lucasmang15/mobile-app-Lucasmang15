@@ -51,8 +51,17 @@ class _CreatePostPageState extends State<CreatePostPage> {
       _isLoading = true;
       _error = null;
     });
+    // Show modal loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFFD6B05C)),
+      ),
+    );
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
+      Navigator.of(context, rootNavigator: true).pop(); // Dismiss loading
       setState(() {
         _isLoading = false;
         _error = 'User not logged in.';
@@ -60,6 +69,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
       return;
     }
     if (_selectedImage == null) {
+      Navigator.of(context, rootNavigator: true).pop(); // Dismiss loading
       setState(() {
         _isLoading = false;
         _error = 'Please select a photo to post.';
@@ -110,9 +120,11 @@ class _CreatePostPageState extends State<CreatePostPage> {
       }
 
       if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop(); // Dismiss loading
         Navigator.of(context).pop();
       }
     } catch (e) {
+      Navigator.of(context, rootNavigator: true).pop(); // Dismiss loading
       setState(() {
         _error = 'Failed to create post.';
       });
@@ -127,7 +139,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFFD6B05C)),
@@ -145,115 +157,118 @@ class _CreatePostPageState extends State<CreatePostPage> {
           ),
         ),
       ),
+      extendBodyBehindAppBar: true,
       backgroundColor: Colors.black,
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Caption',
-              style: TextStyle(color: Color(0xFFD6B05C), fontSize: 18, fontFamily: 'BunkenTechSans'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _captionController,
-              maxLines: 3,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.grey[900],
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                hintText: 'What did you spot?',
-                hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Caption',
+                style: TextStyle(color: Color(0xFFD6B05C), fontSize: 18, fontFamily: 'BunkenTechSans'),
               ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Location Taken',
-              style: TextStyle(color: Color(0xFFD6B05C), fontSize: 18, fontFamily: 'BunkenTechSans'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _locationController,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.grey[900],
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                hintText: 'Where was this photo taken?',
-                hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _captionController,
+                maxLines: 3,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.grey[900],
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  hintText: 'What did you spot?',
+                  hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                ElevatedButton.icon(
-                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.gallery),
-                  icon: const Icon(Icons.photo),
-                  label: const Text('Gallery'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD6B05C),
-                    foregroundColor: Colors.black,
+              const SizedBox(height: 16),
+              const Text(
+                'Location Taken',
+                style: TextStyle(color: Color(0xFFD6B05C), fontSize: 18, fontFamily: 'BunkenTechSans'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _locationController,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.grey[900],
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  hintText: 'Where was this photo taken?',
+                  hintStyle: const TextStyle(color: Color.fromARGB(97, 255, 255, 255)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: _isLoading ? null : () => _pickImage(ImageSource.gallery),
+                    icon: const Icon(Icons.photo),
+                    label: const Text('Gallery'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD6B05C),
+                      foregroundColor: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton.icon(
+                    onPressed: _isLoading ? null : () => _pickImage(ImageSource.camera),
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text('Camera'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD6B05C),
+                      foregroundColor: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (_selectedImage != null)
+                Container(
+                  height: 180,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFD6B05C)),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(_selectedImage!, fit: BoxFit.cover, width: double.infinity),
                   ),
                 ),
-                const SizedBox(width: 10),
-                ElevatedButton.icon(
-                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt),
-                  label: const Text('Camera'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD6B05C),
-                    foregroundColor: Colors.black,
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Checkbox(
+                    value: _addToStory,
+                    onChanged: (val) {
+                      setState(() {
+                        _addToStory = val ?? false;
+                      });
+                    },
+                    activeColor: const Color(0xFFD6B05C),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (_selectedImage != null)
-              Container(
-                height: 180,
-                margin: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD6B05C)),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(_selectedImage!, fit: BoxFit.cover, width: double.infinity),
-                ),
+                  const Text('Add to Story', style: TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 16)),
+                ],
               ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Checkbox(
-                  value: _addToStory,
-                  onChanged: (val) {
-                    setState(() {
-                      _addToStory = val ?? false;
-                    });
-                  },
-                  activeColor: const Color(0xFFD6B05C),
+              if (_error != null)
+                Text(_error!, style: const TextStyle(color: Colors.red)),
+              ElevatedButton(
+                onPressed: _isLoading ? null : _submitPost,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD6B05C),
+                  foregroundColor: Colors.black,
+                  textStyle: const TextStyle(fontFamily: 'BunkenTechSans', fontWeight: FontWeight.bold),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                const Text('Add to Story', style: TextStyle(color: Color(0xFFD6B05C), fontFamily: 'BunkenTechSans', fontSize: 16)),
-              ],
-            ),
-            if (_error != null)
-              Text(_error!, style: const TextStyle(color: Colors.red)),
-            ElevatedButton(
-              onPressed: _isLoading ? null : _submitPost,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD6B05C),
-                foregroundColor: Colors.black,
-                textStyle: const TextStyle(fontFamily: 'BunkenTechSans', fontWeight: FontWeight.bold),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: _isLoading
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                    : const Text('Post'),
               ),
-              child: _isLoading
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                  : const Text('Post'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

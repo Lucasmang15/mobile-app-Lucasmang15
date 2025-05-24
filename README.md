@@ -11,28 +11,24 @@
 
 ## 01. Brief Description of Project
 
-Car Culture is a comprehensive mobile application designed to immerse users in the vibrant world of automotive enthusiasm. It serves as a central hub for car enthusiasts, providing up-to-date news, detailed vehicle information, and a dynamic event finder. The app offers a robust login system, allowing users to create accounts and save their favorite content, and fosters a sense of community through event discovery and personalized collections.
+Car Culture is a modern, community-driven mobile app for car enthusiasts, built with Flutter and Firebase. The app allows users to share and discover car sightings, interact with posts and stories, and connect with other car lovers in real time. The design features a premium gold/black theme, custom fonts, and high-resolution car imagery (including Lamborghini), delivering a visually striking and intuitive experience. All content is user-generated, and the app is inspired by social platforms like Instagram, but focused on car culture.
 
 ---
 
 ## 02. How the App Works
 
-- Users can sign up, log in, and manage their profile.
-- Post car photos, add captions, and share locations.
-- View and interact with a real-time feed of posts.
-- Add and view 24-hour stories (like Instagram).
-- Like posts, comment (placeholder), and share.
-- Search for car models and view detailed specs.
-- Discover and save local car events via an interactive map.
-- Save favorite cars, articles, and events for quick access.
-- All data is synced in real-time using Firebase.
+- Users can sign up, log in, and manage their profile (including profile picture and username).
+- Post car photos, add captions, and share locations. Posts appear instantly in the real-time feed.
+- Add and view 24-hour stories (like Instagram). Stories disappear after 24 hours.
+- Like posts, comment (placeholder), and share. Verified users have a gold tick next to their name.
+- All data is synced in real-time using Firebase Firestore and Storage.
 
 ---
 
 ## Tech Stack
 
 ### Mobile App Development
-- **Flutter:** Cross-platform framework for Android and iOS.
+- **Flutter:** Cross-platform framework for Android, iOS, and Web.
 
 ### Backend Services
 - **Firebase:**  
@@ -73,7 +69,6 @@ After receiving feedback that the original app did not meet the brief, I made si
 - **Now:** Content is 100% user-driven, removing the need for sourcing external data and simplifying development.
 
 ---
-
 
 ## 04. User Profiles and Analysis
 
@@ -125,23 +120,29 @@ After receiving feedback that the original app did not meet the brief, I made si
 
 ## 08. App Screens (UI)
 
-### Home Page
-![Home Page](Screenshots/App%20Screens/Home%20Page%201.png)
-
 ### Login Screen
 ![Login Screen](Screenshots/App%20Screens/Login%20Screen.png)
 
 ### Register
 ![Register](Screenshots/App%20Screens/Register.png)
 
-### Forgot Password
-![Forgot Password](Screenshots/App%20Screens/Forgot%20Password.png)
+### Home Page
+![Home Page](Screenshots/App%20Screens/Home%20Page%201.png)
+*This screen uses a high-resolution image from Lamborghini and displays the Lamborghini logo as part of the app's visual design.*
+
+### Create Post
+![Create Post](Screenshots/App%20Screens/Create%20Post.png)
+![Created Post](Screenshots/App%20Screens/Created%20Post.png)
+
+### Image Story 
+![Image Story](Screenshots/App%20Screens/Image%20Story.png)
+*This screen demonstrates viewing a story from the feed, using a high-resolution image from Lamborghini as an example.*
 
 ### Profile Screen
 ![Profile Screen](Screenshots/App%20Screens/Profile%20Screen.png)
 
-### Image Story
-![Image Story](Screenshots/App%20Screens/Image%20Story.png)
+### Forgot Password
+![Forgot Password](Screenshots/App%20Screens/Forgot%20Password.png)
 
 ---
 
@@ -191,9 +192,6 @@ flutter test
 - Developed by Lucas Mangos for Mobile Application Development (2025).
 - Inspired by social media platforms for car enthusiasts.
 - Uses open-source packages: Flutter, Firebase, fake_cloud_firestore, mockito, and more.
-
----
-
-## 13. License
+- Lamborghini images and logo are used for demonstration and educational purposes only.
 
 This project is for educational purposes. For other use, please contact the author.
