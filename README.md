@@ -1,93 +1,166 @@
-# 🚗 Car Culture - Mobile App Development Project (COMP3130)
+# Car Culture - Mobile App Development - Implementation - Deliverable 2
 
 ![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=flat&logo=Flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat&logo=dart&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat&logo=Firebase&logoColor=white)
 
-This repository contains the Flutter mobile application project for COMP3130 - Mobile Application Development.
+**Student Id:** 47449705 
+**Student Name:** Lucas Mangos
 
-## ✨ Latest Updates (Week 10 - Thursday 15 May)
+---
 
-### 🔑 Login Screen Implementation
-- Created `login_page.dart` with modern UI design
-- Integrated with main application flow
-- Features implemented:
-  - Basic app icon with "Rev up your passion" text
-  - Username/password input fields
-  - Forgot password option
-  - Multiple sign-in options
-  - Styled everything nicely
-  - Designed a logo and implemented it
-  - Implemented a custom font called `BunkenTechSans`
+## 01. Brief Description of Project
+
+Car Culture is a comprehensive mobile application designed to immerse users in the vibrant world of automotive enthusiasm. It serves as a central hub for car enthusiasts, providing up-to-date news, detailed vehicle information, and a dynamic event finder. The app offers a robust login system, allowing users to create accounts and save their favorite content, and fosters a sense of community through event discovery and personalized collections.
+
+---
+
+## 02. How the App Works
+
+- Users can sign up, log in, and manage their profile.
+- Post car photos, add captions, and share locations.
+- View and interact with a real-time feed of posts.
+- Add and view 24-hour stories (like Instagram).
+- Like posts, comment (placeholder), and share.
+- Search for car models and view detailed specs.
+- Discover and save local car events via an interactive map.
+- Save favorite cars, articles, and events for quick access.
+- All data is synced in real-time using Firebase.
+
+---
+
+## Tech Stack
+
+### Mobile App Development
+- **Flutter:** Cross-platform framework for Android and iOS.
+
+### Backend Services
+- **Firebase:**  
+  - Authentication  
+  - Firestore Database  
+  - Firebase Storage  
+  - Analytics
+
+**Why Firebase?**
+- Real-time updates for posts, stories, and events.
+- Scalable and reliable backend.
+- Easy integration with Flutter.
+
+---
+
+## 03. Design Differences from Previous Deliverable
+
+After receiving feedback that the original app did not meet the brief, I made significant changes to better align with the expectations. The initial concept, **Car Culture**, functioned as a car news and information aggregator. It lacked user-generated content and meaningful use of mobile device features.
+
+#### 1. Core Concept Shift
+- **Before:** A car news, lookup, and event app that pulled information from external sources.
+- **Now:** A **car spotting app** where users take photos of interesting cars, upload them with captions and locations — like a niche social platform for car enthusiasts.
+
+#### 2. User-Generated Content
+- **Before:** All content (news, car specs, events) came from third-party sources.
+- **Now:** The content is fully **created by users** — they upload sightings, interact with posts, and build a profile.
+
+#### 3. Use of Mobile Features
+- **Before:** Minimal use — only GPS for locating events.
+- **Now:** Leverages the **camera** to capture car images and **GPS** to geotag where the photo was taken — directly utilizing mobile hardware.
+
+#### 4. Social and Community Features
+- **Before:** No real social interaction — just bookmarking content.
+- **Now:** Users can **like**, **comment**, and **follow profiles**, creating an engaging social experience similar to Instagram, but focused on car sightings.
+
+#### 5. Data Sourcing
+- **Before:** Depended on external APIs and sources, which weren’t clearly defined.
+- **Now:** Content is 100% user-driven, removing the need for sourcing external data and simplifying development.
+
+---
 
 
-### 🔑 Firebase Authentication Implementation
+## 04. User Profiles and Analysis
 
-- Set up a Firebase project with Authentication enabled (Email/Password sign-in).
-- Connected Firebase to the Flutter app using the FlutterFire CLI for a faster and cleaner setup process.
-- Integrated Firebase into the project via `firebase_options.dart` and proper initialization in `main.dart`.
-- Created a placeholder `home_page.dart` for redirection after login (required for navigation logic).
-- Successfully implemented a very basic login flow that forwards the user to the home page upon successful sign-in.
+**User Personas:**
+- Alex (Aspiring Enthusiast): Needs reliable info, easy specs, and community events.
+- Sarah (Informed Buyer): Needs detailed specs, price comparisons, and buying advice.
+- Max (Community Driver): Needs event finder and easy event details.
 
+**Competitive Advantage:**
+- Integrates news, car lookup, and events in one app.
+- Personalized collections and community-driven features.
+- Clean, minimal, and intuitive design.
 
-### 🔐 Register Page Implementation & UI Enhancements
-- Fully functional login with email and password
-- Implemented error handling for login and registration failures
-- Fixed keyboard scroll glitch on login and register screens
-- Added sign-up screen `register_page.dart` & login/register toggle in `login_or_register.dart` (called in `auth_page.dart`)
-- Completed Firebase Auth integration for login and registration flow
+---
 
+## 05. Devices Used for Development and Testing
 
-## ✨ Latest Updates (Week 10 - Friday 16 May)
+- iPhone (iOS)
+- Android Emulator
+- Chrome (Web)
 
+---
 
-### Forgot Password Page Implementation
-- Implemented forgot_password_page.dart using Firebase's FirebaseAuth.instance.sendPasswordResetEmail to handle password reset requests
+## 06. Additional Information
 
-- Integrated the Forgot Password page with the login screen
+- **Firebase:** Used for authentication, storage, and real-time database.
+- **GitHub:** All code and history tracked in Git.
+- **Folder Structure:** See below for a summary.
 
-- Verified that the password reset functionality works as expected through testing
+---
 
+## 07. Screenshots
 
+<!-- Attach your screenshots and I will update this section with image links and captions. Example: -->
+<!-- ![Home Screen](screens/Home%20Screen.png) -->
 
-### Main Page Implmentation 
+---
 
-- Setup Firestone Database
-- Created Navbar Component and called it in `home_page.dart`
-- Integrated Firestore to dynamically fetch and display stories and posts, replacing hardcoded data.
-- Implemented Firestore actions: like toggling, share snackbar, and comment navigation placeholder.
-- Added a custom gold/black-themed CustomNavBar component, placed at the bottom of the home page..
-- Drafted `CreatePostPage.dart` for users to submit captions, connected to Firestore and accessible via the nav bar.
+## 08. Folder Structure
 
+```
+lib/
+  components/        # Reusable UI components
+  pages/             # Main app screens (Home, Profile, etc.)
+  services/          # Business logic and Firebase interaction
+  images/            # App images and assets
+  fonts/             # Custom fonts
+  main.dart          # App entry point
+test/                # Unit, widget, and integration tests
+```
 
+---
 
-## ✨ Latest Updates (Week 11 - Tuesday 20 May)
-### 📦 Firebase Storage & Profile Picture Upload
+## 09. Used Dependencies
 
-- Set up Firebase Storage for handling image uploads.
-- Created a profile page with profile picture upload functionality, allowing users to set and display their profile pictures (shown on posts and the profile page).
-- Enabled users to upload or take photos for the app's main features.
-- Users can now upload or capture images and share them as posts.
+- flutter
+- firebase_auth
+- cloud_firestore
+- firebase_storage
+- image_picker
+- mockito (for testing)
+- fake_cloud_firestore (for testing)
+- and more (see `pubspec.yaml`)
 
+---
 
-## ✨ Latest Updates (Week 11 - Wednesday 22 May)
-### 🆕 Home Page Styling,Username Management, Post Ownership, and Deletion
+## 10. Testing
 
-- Improved the overall look and feel of the home page; enhanced image quality and wired up stories properly.
-- Tapping on images now opens them in a full-screen story view.
-- Users now set a username during registration (stored in Firestore and editable later).
-- Updated the profile page to allow username changes, which now automatically reflect on all past posts and stories.
-- Posts and stories display the current username from the user profile.
-- Only post owners see the delete option in the three-dot menu and can delete their posts with confirmation.
-- Post creation now always pulls the latest username from the user profile.
+- **Widget tests:** Validate UI and user flows (see `test/home_page_widget_test.dart`).
+- **Unit tests:** Test business logic and helpers (see `test/timestamp_format_test.dart`).
+- **Integration tests:** Use `fake_cloud_firestore` for realistic Firebase interaction (see `test/like_service_fake_firestore_test.dart`).
 
-## ✨ Latest Updates (Week 11 - Thursday 23 May)
-### 🛠️ Bug Fixes, UI Polish & Profile Improvements
+To run all tests:
+```sh
+flutter test
+```
 
-- Fixed image upload issues on some Android devices.
-- Improved error messages for failed uploads and login attempts.
-- Polished the profile page layout and added loading indicators for profile images.
-- Enhanced the post creation flow with better validation and clearer feedback.
-- Updated the navigation bar icons for better clarity and accessibility.
-- Refactored authentication logic for smoother user experience and fewer edge case errors.
-- Added support for persistent login, keeping users signed in after app restart.
-- Minor performance optimizations and code cleanup.
+---
+
+## 11. History & Credits
+
+- Developed by Lucas Mangos for Mobile Application Development (2025).
+- Inspired by social media platforms for car enthusiasts.
+- Uses open-source packages: Flutter, Firebase, fake_cloud_firestore, mockito, and more.
+
+---
+
+## 12. License
+
+This project is for educational purposes. For other use, please contact the author.
