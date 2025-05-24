@@ -107,12 +107,45 @@ After receiving feedback that the original app did not meet the brief, I made si
 
 ## 07. Screenshots
 
-<!-- Attach your screenshots and I will update this section with image links and captions. Example: -->
-<!-- ![Home Screen](screens/Home%20Screen.png) -->
+### Firebase (Backend) Screenshots
+
+#### Firebase Authentication
+![Firebase Authentication](Screenshots/Authentication.png)
+
+#### Firestore Database
+![Firestore Database](Screenshots/Firestone%20Database.png)
+
+#### Firebase Project Overview
+![Firebase Project Overview](Screenshots/Firestone%20overview.png)
+
+#### Firebase Storage
+![Firebase Storage](Screenshots/Storage.png)
 
 ---
 
-## 08. Folder Structure
+## 08. App Screens (UI)
+
+### Home Page
+![Home Page](Screenshots/App%20Screens/Home%20Page%201.png)
+
+### Login Screen
+![Login Screen](Screenshots/App%20Screens/Login%20Screen.png)
+
+### Register
+![Register](Screenshots/App%20Screens/Register.png)
+
+### Forgot Password
+![Forgot Password](Screenshots/App%20Screens/Forgot%20Password.png)
+
+### Profile Screen
+![Profile Screen](Screenshots/App%20Screens/Profile%20Screen.png)
+
+### Image Story
+![Image Story](Screenshots/App%20Screens/Image%20Story.png)
+
+---
+
+## 09. Folder Structure
 
 ```
 lib/
@@ -127,7 +160,7 @@ test/                # Unit, widget, and integration tests
 
 ---
 
-## 09. Used Dependencies
+## 10. Used Dependencies
 
 - flutter
 - firebase_auth
@@ -140,7 +173,7 @@ test/                # Unit, widget, and integration tests
 
 ---
 
-## 10. Testing
+## 11. Testing
 
 - **Widget tests:** Validate UI and user flows (see `test/home_page_widget_test.dart`).
 - **Unit tests:** Test business logic and helpers (see `test/timestamp_format_test.dart`).
@@ -153,7 +186,7 @@ flutter test
 
 ---
 
-## 11. History & Credits
+## 12. History & Credits
 
 - Developed by Lucas Mangos for Mobile Application Development (2025).
 - Inspired by social media platforms for car enthusiasts.
@@ -161,6 +194,6 @@ flutter test
 
 ---
 
-## 12. License
+## 13. License
 
 This project is for educational purposes. For other use, please contact the author.

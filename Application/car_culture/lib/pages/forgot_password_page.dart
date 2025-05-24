@@ -108,6 +108,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                             spreadRadius: 2,
                           ),
                         ],
+                        border: Border.all(
+                          color: const Color(0xFFD6B05C), // Gold ring for consistency
+                          width: 5,
+                        ),
                       ),
                       child: Image.asset(
                         'lib/images/logo2.png',

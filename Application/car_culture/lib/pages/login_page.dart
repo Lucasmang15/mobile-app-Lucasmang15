@@ -96,11 +96,15 @@ class _LoginPageState extends State<LoginPage> {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD6B05C).withOpacity(0.5), 
+                            color: const Color(0xFFD6B05C).withOpacity(0.5),
                             blurRadius: 20,
                             spreadRadius: 2,
                           ),
                         ],
+                        border: Border.all(
+                          color: const Color(0xFFD6B05C), // Gold ring
+                          width: 5,
+                        ),
                       ),
                       child: Image.asset(
                         'lib/images/logo2.png',

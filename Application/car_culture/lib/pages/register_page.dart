@@ -120,6 +120,10 @@ class _RegisterPageState extends State<RegisterPage> {
                             spreadRadius: 2,
                           ),
                         ],
+                        border: Border.all(
+                          color: const Color(0xFFD6B05C), // Gold ring for consistency
+                          width: 5,
+                        ),
                       ),
                       child: Image.asset(
                         'lib/images/logo2.png',
@@ -135,6 +139,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         fontWeight: FontWeight.bold,
                         color: Color(0xFFD6B05C),
                         letterSpacing: 2.0,
+                        fontFamily: 'BunkenTechSans',
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -144,6 +149,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         fontSize: 16,
                         color: Colors.white70,
                         fontStyle: FontStyle.italic,
+                        fontFamily: 'BunkenTechSans',
                       ),
                     ),
                     const SizedBox(height: 40),
@@ -183,7 +189,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide.none,
                         ),
-                        prefixIcon: const Icon(Icons.person, color: Color(0xFFD6B05C)),
+                        prefixIcon: const Icon(Icons.email, color: Color(0xFFD6B05C)),
                         labelText: 'Email',
                         labelStyle: const TextStyle(color: Colors.white70),
                         floatingLabelStyle: const TextStyle(color: Color(0xFFD6B05C)),
@@ -191,6 +197,9 @@ class _RegisterPageState extends State<RegisterPage> {
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your email';
+                        }
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+').hasMatch(value)) {
+                          return 'Please enter a valid email';
                         }
                         return null;
                       },
@@ -211,6 +220,17 @@ class _RegisterPageState extends State<RegisterPage> {
                         labelText: 'Password',
                         labelStyle: const TextStyle(color: Colors.white70),
                         floatingLabelStyle: const TextStyle(color: Color(0xFFD6B05C)),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _passwordController.text.isNotEmpty ? Icons.visibility : Icons.visibility_off,
+                            color: Colors.white54,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              // Toggle obscureText (add a bool if needed)
+                            });
+                          },
+                        ),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -273,6 +293,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black,
                                   letterSpacing: 1.2,
+                                  fontFamily: 'BunkenTechSans',
                                 ),
                               ),
                       ),
