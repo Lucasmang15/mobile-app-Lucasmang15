@@ -161,15 +161,31 @@ test/                # Unit, widget, and integration tests
 ---
 
 ## 10. Used Dependencies
+```yaml
+dependencies:
+  flutter:
+  cupertino_icons:
+  firebase_core:
+  firebase_auth:
+  cloud_firestore:
+  firebase_storage:
+  image_picker:
+  provider:
+  path_provider:
+  intl:
+  uuid:
+  equatable:
+  cached_network_image:
+  shared_preferences:
 
-- flutter
-- firebase_auth
-- cloud_firestore
-- firebase_storage
-- image_picker
-- mockito (for testing)
-- fake_cloud_firestore (for testing)
-- and more (see `pubspec.yaml`)
+dev_dependencies:
+  flutter_test:
+  mockito:
+  fake_cloud_firestore:
+  test:
+
+# For a complete list, see pubspec.yaml
+```
 
 ---
 
