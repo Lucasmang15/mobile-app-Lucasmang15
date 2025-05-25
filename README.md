@@ -340,4 +340,26 @@ This project is for educational purposes. For other use, please contact the auth
 
 ---
 
+## 13. Testing Platforms
+
+- All features and tests were verified on both the iOS Simulator and Chrome (Flutter web).
+- Screenshots and test results reflect successful operation on both platforms.
+
+### Chrome Simulator
+
+To load images from local files during development and testing on Chrome (Flutter web), I had to run Chrome with web security disabled using the following command:
+
+```sh
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --disable-web-security --user-data-dir="/tmp/temporary-chrome-profile"
+```
+
+This allowed the app to display images correctly in the Chrome simulator.
+
+#### Chrome Simulator Screenshot
+
+![Chrome Simulator](Screenshots/Chrome%20sim.png)
+
+
+---
+
 
